@@ -237,6 +237,8 @@ enum PlayerHook
     PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
     PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
+    // 入包前的可否决钩子(自定义系统用: 每日上限 / 账号绑定数量 / 活动限购 …)
+    PLAYERHOOK_CAN_STORE_ITEM,
     PLAYERHOOK_END
 };
 
@@ -468,6 +470,12 @@ public:
 
     //After looting item (includes master loot).
     virtual void OnPlayerStoreNewItem(Player* /*player*/, Item* /*item*/, uint32 /*count*/) { }
+
+    //Before storing a new item into the inventory (loot / quest reward / vendor / mail / GM additem …).
+    //Return false to veto the acquisition. Called from `Player::CanStoreItem` — see the call site for
+    //which paths are covered and how "own item moved between bags/bank" is excluded.
+    //⚠️ `count` is the amount that would be gained; the item has NOT been created/stored yet.
+    [[nodiscard]] virtual bool OnPlayerCanStoreItem(Player* /*player*/, uint32 /*entry*/, uint32 /*count*/) { return true; }
 
     //After creating item (eg profession item creation)
     virtual void OnPlayerCreateItem(Player* /*player*/, Item* /*item*/, uint32 /*count*/) { }

@@ -1147,6 +1147,19 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
         }
     }
 
+    // 自定义入包限制(脚本可否决) —— 每日上限等系统的挂点。
+    //   ⚠️ 只拦"从外部获得": ① entry 版(pItem 为空: 掉落 / 任务奖励 / 商人 / GM .additem / 施法材料);
+    //      ② 他人物品(交易) ③ 邮件物品(owner 尚未是本角色)。
+    //      背包↔银行、背包内换位传进来的 pItem owner 就是自己 ⇒ 放行, 否则整理背包会被误拦。
+    //   ⚠️ 本函数是 const, 而脚本回调要 Player*; 对象本身并非 const, 这里 const_cast 是安全的。
+    if ((!pItem || pItem->GetOwnerGUID() != GetGUID()) &&
+        !sScriptMgr->OnPlayerCanStoreItem(const_cast<Player*>(this), entry, count))
+    {
+        if (no_space_count)
+            *no_space_count = count;
+        return EQUIP_ERR_CANT_CARRY_MORE_OF_THIS;
+    }
+
     // check count of items (skip for auto move for same player from bank)
     uint32 no_similar_count = 0;                            // can't store this amount similar items
     InventoryResult res = CanTakeMoreSimilarItems(entry, count, pItem, &no_similar_count);

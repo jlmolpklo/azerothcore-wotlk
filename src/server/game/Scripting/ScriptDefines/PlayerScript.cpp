@@ -542,6 +542,11 @@ bool ScriptMgr::OnPlayerCanSellItem(Player* player, Item* item, Creature* creatu
     CALL_ENABLED_BOOLEAN_HOOKS(PlayerScript, PLAYERHOOK_CAN_SELL_ITEM, !script->OnPlayerCanSellItem(player, item, creature));
 }
 
+bool ScriptMgr::OnPlayerCanStoreItem(Player* player, uint32 entry, uint32 count)
+{
+    CALL_ENABLED_BOOLEAN_HOOKS(PlayerScript, PLAYERHOOK_CAN_STORE_ITEM, !script->OnPlayerCanStoreItem(player, entry, count));
+}
+
 bool ScriptMgr::OnPlayerCanSendMail(Player* player, ObjectGuid receiverGuid, ObjectGuid mailbox, std::string& subject, std::string& body, uint32 money, uint32 COD, Item* item)
 {
     CALL_ENABLED_BOOLEAN_HOOKS(PlayerScript, PLAYERHOOK_CAN_SEND_MAIL, !script->OnPlayerCanSendMail(player, receiverGuid, mailbox, subject, body, money, COD, item));
